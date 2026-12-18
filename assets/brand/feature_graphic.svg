@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500"><defs>
+  <linearGradient id="bg" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#34363B"/><stop offset="1" stop-color="#17181B"/></linearGradient>
+  <radialGradient id="g1" cx=".8" cy=".85" r=".6"><stop offset="0" stop-color="#B5D99C" stop-opacity=".16"/><stop offset="1" stop-color="#B5D99C" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g2" cx=".2" cy=".18" r=".55"><stop offset="0" stop-color="#F7C6D0" stop-opacity=".09"/><stop offset="1" stop-color="#F7C6D0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="trail" gradientUnits="userSpaceOnUse" x1="50" y1="76" x2="68" y2="24">
+    <stop offset="0" stop-color="#F7C6D0" stop-opacity="0"/><stop offset=".45" stop-color="#F7C6D0" stop-opacity=".55"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<style>@font-face{font-family:F;src:url(../fonts/Fraunces-SemiBold.ttf)}@font-face{font-family:D;src:url(../fonts/DMSans-Medium.ttf)}</style>
+<g transform="scale(10.24 5)"><rect width="100" height="100" fill="url(#bg)"/><rect width="100" height="100" fill="url(#g1)"/><rect width="100" height="100" fill="url(#g2)"/></g>
+<circle cx="184.32" cy="100" r="2.7" fill="#F7F7F4" opacity=".5"/><circle cx="819.2" cy="80" r="2.0999999999999996" fill="#F7F7F4" opacity=".5"/><circle cx="880.64" cy="230" r="1.7999999999999998" fill="#F7F7F4" opacity=".5"/><circle cx="143.36" cy="290" r="1.7999999999999998" fill="#F7F7F4" opacity=".5"/><circle cx="245.76" cy="420" r="2.4000000000000004" fill="#F7F7F4" opacity=".5"/><circle cx="860.16" cy="420" r="2.0999999999999996" fill="#F7F7F4" opacity=".5"/><circle cx="614.4" cy="50" r="1.5" fill="#F7F7F4" opacity=".5"/><circle cx="409.6" cy="60" r="1.7999999999999998" fill="#F7F7F4" opacity=".5"/><circle cx="532.48" cy="450" r="2.0999999999999996" fill="#F7F7F4" opacity=".5"/><circle cx="962.5600000000001" cy="150" r="1.7999999999999998" fill="#F7F7F4" opacity=".5"/>
+<g transform="translate(90 72) scale(3.6)"><path d="M50 75L30 55C22 47 19 34 28 26C36 19 50 26 50 36C50 29 57 23 66 24" fill="none" stroke="url(#trail)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><g filter="url(#glow)" opacity=".85"><path d="M70 14Q71.65 23.35 81 25Q71.65 26.65 70 36Q68.35 26.65 59 25Q68.35 23.35 70 14Z" fill="#F7C6D0"/></g><path d="M70 14.5Q71.575 23.425 80.5 25Q71.575 26.575 70 35.5Q68.425 26.575 59.5 25Q68.425 23.425 70 14.5Z" fill="#FFFFFF"/></g>
+<text x="460" y="258" font-family="F" font-size="112" fill="#F7F7F4" letter-spacing="-2">Starlit</text>
+<text x="464" y="312" font-family="D" font-size="27" fill="#B5D99C">Matched by the stars. Planned for real.</text>
+</svg>
