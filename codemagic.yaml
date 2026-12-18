@@ -1,0 +1,117 @@
+# Codemagic: builds Starlit for Android and iPhone. No setup, no signing account.
+#
+#   android-apk     -> Starlit-<version>-build<N>.apk   (install on any Android phone)
+#   ios-test-build  -> Starlit-unsigned.ipa             (install on an iPhone with Sideloadly)
+#
+# Push this repo to GitHub, then in Codemagic: Add application -> pick the repo ->
+# "codemagic.yaml" -> Start new build -> pick a workflow. When it finishes, download
+# the file from the build's Artifacts and share it however you like.
+#
+# Firebase: while lib/firebase_options.dart is the placeholder, the app runs in demo
+# mode (login +91 99999 00001, code 123456). Commit the real file from
+# `flutterfire configure` to build against your Firebase project.
+
+workflows:
+  android-apk:
+    name: Android APK
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      flutter: stable
+      java: 17
+    triggering:
+      events: []            # start it by hand from the Codemagic dashboard
+    scripts:
+      - name: Create the Android project if the repo doesn't have one
+        script: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org app.starlit --project-name starlit .
+          fi
+
+      - name: Starlit Android settings (name, minSdk 23, NDK)
+        script: python3 tools/ci/prepare_android.py
+
+      - name: Packages, app icon and launch screen
+        script: |
+          flutter pub get
+          dart run flutter_launcher_icons
+          dart run flutter_native_splash:create
+
+      - name: Build the APK
+        script: |
+          set -e
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
+          flutter build apk --release --build-number=$BUILD_NUMBER
+          cp build/app/outputs/flutter-apk/app-release.apk \
+             "build/app/outputs/flutter-apk/Starlit-$VERSION-build$BUILD_NUMBER.apk"
+
+    artifacts:
+      - build/app/outputs/flutter-apk/Starlit-*.apk
+
+  ios-test-build:
+    name: iOS test build (unsigned)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    triggering:
+      events: []            # start it by hand from the Codemagic dashboard
+    scripts:
+      - name: Create the iOS folder if the repo doesn't have one
+        script: |
+          if [ ! -d ios ]; then
+            flutter create --platforms=ios --org app.starlit .
+          fi
+
+      - name: iOS settings (minimum version, camera and photo permissions)
+        script: |
+          PLIST=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Delete :NSCameraUsageDescription" $PLIST 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Take a selfie to get verified, or a new profile photo.'" $PLIST
+          /usr/libexec/PlistBuddy -c "Delete :NSPhotoLibraryUsageDescription" $PLIST 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Choose photos for your profile.'" $PLIST
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Starlit" $PLIST 2>/dev/null \
+            || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Starlit" $PLIST
+
+      - name: Get packages (Swift Package Manager or CocoaPods)
+        script: |
+          flutter pub get
+          # App icon and launch screen from assets/brand (the Starlit logo)
+          dart run flutter_launcher_icons
+          dart run flutter_native_splash:create
+          flutter build ios --config-only --release --no-codesign
+          # Firebase needs iOS 15+
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" ios/Runner.xcodeproj/project.pbxproj
+          # New Flutter versions use Swift Package Manager and have no Podfile: nothing more to do.
+          if [ -f ios/Podfile ]; then
+            sed -i '' "s/^# *platform :ios.*/platform :ios, '15.0'/" ios/Podfile
+            if ! grep -q "^platform :ios" ios/Podfile; then
+              { echo "platform :ios, '15.0'"; cat ios/Podfile; } > /tmp/Podfile && mv /tmp/Podfile ios/Podfile
+            fi
+            cd ios && pod install --repo-update
+          fi
+
+      - name: Build (no code signing)
+        script: |
+          set -o pipefail
+          # Plain xcodebuild with signing switched off for every target, including
+          # the Firebase / Google Sign-In package bundles that otherwise ask for a team.
+          if [ -d ios/Runner.xcworkspace ]; then SRC="-workspace ios/Runner.xcworkspace"; else SRC="-project ios/Runner.xcodeproj"; fi
+          xcodebuild $SRC -scheme Runner -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build/ios_dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
+            build | tail -n 60
+          test -d build/ios_dd/Build/Products/Release-iphoneos/Runner.app
+
+      - name: Package as .ipa
+        script: |
+          rm -rf Payload Starlit-unsigned.ipa
+          mkdir Payload
+          cp -R build/ios_dd/Build/Products/Release-iphoneos/Runner.app Payload/
+          zip -qr Starlit-unsigned.ipa Payload
+
+    artifacts:
+      - Starlit-unsigned.ipa
