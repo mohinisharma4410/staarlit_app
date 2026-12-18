@@ -178,4 +178,7 @@ class _FlakyRepo implements FeedRepository {
 
   @override
   Stream<List<MatchPair>> watchPairs(String uid) => _demo.watchPairs(uid);
+
+  @override
+  Future<LikesYou> likesYou(UserProfile me) => _demo.likesYou(me);
 }
