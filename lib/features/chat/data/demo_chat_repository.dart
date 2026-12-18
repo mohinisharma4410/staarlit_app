@@ -123,17 +123,19 @@ class DemoChatRepository implements ChatRepository {
 
   /// Demo: your match "types" between your message and their reply.
   @override
-  Stream<bool> watchTyping(String pairId, String otherUid) async* {
-    yield typing.value.contains(pairId);
-    final changes = StreamController<bool>();
+  Stream<bool> watchTyping(String pairId, String otherUid) {
+    late final StreamController<bool> changes;
     void listener() => changes.add(typing.value.contains(pairId));
-    typing.addListener(listener);
-    try {
-      yield* changes.stream.distinct();
-    } finally {
-      typing.removeListener(listener);
-      await changes.close();
-    }
+    changes = StreamController<bool>(
+      // onListen runs at once on listen(), so a message sent right after
+      // subscribing is never missed.
+      onListen: () {
+        changes.add(typing.value.contains(pairId));
+        typing.addListener(listener);
+      },
+      onCancel: () => typing.removeListener(listener),
+    );
+    return changes.stream.distinct();
   }
 
   @override
