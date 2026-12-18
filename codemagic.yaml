@@ -1,6 +1,7 @@
 # Codemagic: builds Starlit for Android and iPhone. No setup, no signing account.
 #
-#   android-apk     -> Starlit-<version>-build<N>.apk   (install on any Android phone)
+#   android-apk     -> Starlit-<version>-build<N>.apk   (~20 MB, almost every Android phone)
+#                      Starlit-<version>-build<N>-old-phones.apk (very old phones only)
 #   ios-test-build  -> Starlit-unsigned.ipa             (install on an iPhone with Sideloadly)
 #
 # Push this repo to GitHub, then in Codemagic: Add application -> pick the repo ->
@@ -36,14 +37,19 @@ workflows:
           dart run flutter_launcher_icons
           dart run flutter_native_splash:create
 
-      - name: Build the APK
+      - name: Build the APKs (one per phone type, about 20 MB each)
         script: |
           set -e
-          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
           BUILD_NUMBER=${BUILD_NUMBER:-1}
-          flutter build apk --release --build-number=$BUILD_NUMBER
-          cp build/app/outputs/flutter-apk/app-release.apk \
-             "build/app/outputs/flutter-apk/Starlit-$VERSION-build$BUILD_NUMBER.apk"
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
+          flutter build apk --release --split-per-abi \
+            --target-platform android-arm64,android-arm \
+            --build-number=$BUILD_NUMBER
+          OUT=build/app/outputs/flutter-apk
+          # Share this one: works on almost every phone from the last 6-7 years.
+          cp $OUT/app-arm64-v8a-release.apk "$OUT/Starlit-$VERSION-build$BUILD_NUMBER.apk"
+          # Only for very old phones that can't install the one above.
+          cp $OUT/app-armeabi-v7a-release.apk "$OUT/Starlit-$VERSION-build$BUILD_NUMBER-old-phones.apk"
 
     artifacts:
       - build/app/outputs/flutter-apk/Starlit-*.apk
