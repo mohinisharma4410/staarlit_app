@@ -22,11 +22,10 @@ workflows:
     triggering:
       events: []            # start it by hand from the Codemagic dashboard
     scripts:
-      - name: Create the Android project if the repo doesn't have one
+      - name: Fresh Android project (ignores any android/ folder copied from a laptop)
         script: |
-          if [ ! -d android ]; then
-            flutter create --platforms=android --org app.starlit --project-name starlit .
-          fi
+          rm -rf android
+          flutter create --platforms=android --org app.starlit --project-name starlit .
 
       - name: Starlit Android settings (name, minSdk 23, NDK)
         script: python3 tools/ci/prepare_android.py
@@ -41,6 +40,7 @@ workflows:
         script: |
           set -e
           VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
+          BUILD_NUMBER=${BUILD_NUMBER:-1}
           flutter build apk --release --build-number=$BUILD_NUMBER
           cp build/app/outputs/flutter-apk/app-release.apk \
              "build/app/outputs/flutter-apk/Starlit-$VERSION-build$BUILD_NUMBER.apk"
@@ -59,11 +59,10 @@ workflows:
     triggering:
       events: []            # start it by hand from the Codemagic dashboard
     scripts:
-      - name: Create the iOS folder if the repo doesn't have one
+      - name: Fresh iOS project (ignores any ios/ folder copied from a laptop)
         script: |
-          if [ ! -d ios ]; then
-            flutter create --platforms=ios --org app.starlit .
-          fi
+          rm -rf ios
+          flutter create --platforms=ios --org app.starlit --project-name starlit .
 
       - name: iOS settings (minimum version, camera and photo permissions)
         script: |
